@@ -1,0 +1,83 @@
+import CartItem from "@/components/CartItem";
+import { useCart } from "@/context/CartContext";
+import { ShoppingBag, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
+
+const AddToCart = () => {
+    const { cartItems } = useCart();
+    
+    // Compute total based on the first item's currency (assuming all are same for this specific small app)
+    const totalAmount = cartItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+    const currency = cartItems.length > 0 ? (cartItems[0].currency === 'USD' ? '$' : '៛') : '$';
+
+    return (
+        <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 animate-fade-in-up">
+            <section className="flex-1 flex flex-col gap-6">
+                <div>
+                    <h1 className="text-3xl font-black text-white mb-2">Shopping Cart</h1>
+                    <p className="text-zinc-400">Review your selected items.</p>
+                </div>
+
+                {cartItems.length === 0 ? (
+                    <div className="glass-panel rounded-3xl p-12 flex flex-col items-center justify-center text-center gap-6 mt-4">
+                        <div className="w-24 h-24 bg-white/5 rounded-full flex items-center justify-center">
+                            <ShoppingBag className="w-10 h-10 text-zinc-500" />
+                        </div>
+                        <div>
+                            <h2 className="text-2xl font-bold text-white mb-2">Your cart is empty</h2>
+                            <p className="text-zinc-500 max-w-sm">Looks like you haven't added anything to your cart yet. Let's find some great products!</p>
+                        </div>
+                        <Link to="/" className="mt-4 bg-primary hover:bg-white hover:text-black text-white font-bold py-3.5 px-8 rounded-xl transition-all duration-300">
+                            Start Shopping
+                        </Link>
+                    </div>
+                ) : (
+                    <div className="flex flex-col gap-4">
+                        {cartItems.map((item, index) => (
+                            <div key={item.id} className={`delay-${(index % 5 + 1) * 100} animate-fade-in-up`} style={{ animationFillMode: 'both' }}>
+                                <CartItem item={item} />
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </section>
+
+            {cartItems.length > 0 && (
+                <section className="w-full lg:w-[400px] flex-shrink-0 animate-fade-in-up delay-300" style={{ animationFillMode: 'both' }}>
+                    <div className="glass-panel p-8 rounded-3xl sticky top-[100px]">
+                        <h2 className="text-xl font-bold text-white mb-6">Order Summary</h2>
+                        
+                        <div className="flex flex-col gap-4 mb-6">
+                            <div className="flex justify-between text-zinc-400">
+                                <span>Subtotal</span>
+                                <span className="text-white">{currency}{totalAmount.toLocaleString()}</span>
+                            </div>
+                            <div className="flex justify-between text-zinc-400">
+                                <span>Shipping</span>
+                                <span className="text-green-500">Free</span>
+                            </div>
+                            <div className="flex justify-between text-zinc-400">
+                                <span>Tax</span>
+                                <span>Calculated at checkout</span>
+                            </div>
+                        </div>
+
+                        <div className="border-t border-white/10 pt-4 mb-8">
+                            <div className="flex justify-between items-end">
+                                <span className="text-zinc-300">Total</span>
+                                <span className="text-3xl font-black text-white tracking-tight">{currency}{totalAmount.toLocaleString()}</span>
+                            </div>
+                        </div>
+
+                        <button className="w-full bg-white hover:bg-primary text-black hover:text-white font-bold py-4 px-6 rounded-xl flex items-center justify-center gap-2 transition-all duration-300 group">
+                            Proceed to Checkout
+                            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                        </button>
+                    </div>
+                </section>
+            )}
+        </div>
+    )
+}
+
+export default AddToCart;
