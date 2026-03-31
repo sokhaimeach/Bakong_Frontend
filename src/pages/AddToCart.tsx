@@ -1,14 +1,38 @@
 import CartItem from "@/components/CartItem";
+import Payment from "@/components/Payment";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
 import { useCart } from "@/context/CartContext";
 import { ShoppingBag, ArrowRight } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 const AddToCart = () => {
     const { cartItems } = useCart();
+    const [orderId, setOrderId] = useState<string>("");
+
+    const [newQr, setNewQr] = useState<boolean>(false);
+
+    async function handleCheckout() {
+        const response = await fetch("http://localhost:4000/api/v1/orders", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                items: cartItems.map(item => ({
+                    productId: item.id, quantity: item.quantity
+                }))
+            })
+        });
+
+        const data: any = response.ok ? await response.json() : await response.text();
+        setOrderId(data.data._id);
+    }
     
     // Compute total based on the first item's currency (assuming all are same for this specific small app)
     const totalAmount = cartItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
-    const currency = cartItems.length > 0 ? (cartItems[0].currency === 'USD' ? '$' : '៛') : '$';
+    const currency = cartItems.length > 0 ? (cartItems[0].currency === 'USD' ? 'USD' : 'KHR') : 'USD';
 
     return (
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 animate-fade-in-up">
@@ -50,7 +74,7 @@ const AddToCart = () => {
                         <div className="flex flex-col gap-4 mb-6">
                             <div className="flex justify-between text-zinc-400">
                                 <span>Subtotal</span>
-                                <span className="text-white">{currency}{totalAmount.toLocaleString()}</span>
+                                <span className="text-white">{currency} {totalAmount.toLocaleString()}</span>
                             </div>
                             <div className="flex justify-between text-zinc-400">
                                 <span>Shipping</span>
@@ -65,14 +89,36 @@ const AddToCart = () => {
                         <div className="border-t border-white/10 pt-4 mb-8">
                             <div className="flex justify-between items-end">
                                 <span className="text-zinc-300">Total</span>
-                                <span className="text-3xl font-black text-white tracking-tight">{currency}{totalAmount.toLocaleString()}</span>
+                                <span className="text-3xl font-black text-white tracking-tight">{currency} {totalAmount.toLocaleString()}</span>
                             </div>
                         </div>
 
-                        <button className="w-full bg-white hover:bg-primary text-black hover:text-white font-bold py-4 px-6 rounded-xl flex items-center justify-center gap-2 transition-all duration-300 group">
-                            Proceed to Checkout
-                            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                        </button>
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button 
+                                variant="outline" 
+                                className="w-full bg-white hover:bg-primary text-black hover:text-white font-bold py-4 px-6 rounded-xl flex items-center justify-center gap-2 transition-all duration-300 group"
+                                onClick={handleCheckout}>
+                                    Proceed to Checkout
+                                    <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                                </Button>
+                            </DialogTrigger>
+                            <DialogHeader>
+                                <DialogTitle className="text-lg">Complete Your Payment</DialogTitle>
+                                {/* <CardDescription>Scan QR code to finish payment or wait for status update.</CardDescription> */}
+                            </DialogHeader>
+                            <DialogContent>
+                                <div className="-mx-4 no-scrollbar overflow-y-auto px-4 py-5">
+                                  <Payment orderId={orderId} isNewQr={newQr} />    
+                                </div>
+                                <DialogFooter className="flex gap-2">
+                                <Button variant="outline" onClick={() => setNewQr(prev => !prev)}>New Qr Code</Button>
+                                <DialogClose asChild>
+                                    <Button variant="outline">Close</Button>
+                                </DialogClose>
+                            </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
                     </div>
                 </section>
             )}

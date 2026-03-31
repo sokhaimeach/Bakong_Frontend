@@ -49,6 +49,10 @@ const CartProvider = ({ children }: { children: React.ReactNode }) => {
 
     const totalItems = cartItems.reduce((total, item) => total + item.quantity, 0);
 
+    const clearCart = () => {
+        setCartItems([]);
+    }
+
     return (
         <CartContext.Provider value={{
             cartItems,
@@ -56,7 +60,8 @@ const CartProvider = ({ children }: { children: React.ReactNode }) => {
             decreaseQuantity,
             increaseQuantity,
             removeFromCart,
-            totalItems
+            totalItems,
+            clearCart
         }}>
             {children}
         </CartContext.Provider>

@@ -23,7 +23,7 @@ export function CardImage({ product }: { product: ProductInterface }) {
       {/* Price Badge - Top Right */}
       <div className="absolute top-5 right-5 glass-panel px-4 py-1.5 rounded-full z-20 border border-white/10 shadow-lg">
         <span className="font-bold text-white tracking-wider">
-          {product.currency === 'USD' ? '$' : '៛'}{product.price}
+          {product.currency} {product.price}
         </span>
       </div>
 

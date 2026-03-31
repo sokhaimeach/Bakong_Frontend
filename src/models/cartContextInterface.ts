@@ -8,4 +8,5 @@ export interface CartContextInterface {
     increaseQuantity: (id: string) => void;
     removeFromCart: (id: string) => void;
     totalItems: number;
+    clearCart: () => void;
 }
