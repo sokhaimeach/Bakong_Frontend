@@ -1,6 +1,7 @@
 import { CardImage } from "@/components/Card";
 import { useEffect, useState } from "react";
 import type { ProductInterface } from "@/models/product";
+import { environment } from "../../environment/environment";
 
 const Product = () => {
     const [products, setProducts] = useState<ProductInterface[]>([]);
@@ -11,7 +12,7 @@ const Product = () => {
 
     const fetchProduct = async () => {
         try {
-            const response = await fetch("http://localhost:4000/api/v1/products");
+            const response = await fetch(`${environment.apiUrl}/products`);
             const data = await response.json();
             setProducts(data.data || []);
         } catch (error) {

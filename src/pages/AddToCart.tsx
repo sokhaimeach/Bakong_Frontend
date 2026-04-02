@@ -1,11 +1,12 @@
 import CartItem from "@/components/CartItem";
 import Payment from "@/components/Payment";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTrigger, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useCart } from "@/context/CartContext";
 import { ShoppingBag, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { environment } from "../../environment/environment";
 
 const AddToCart = () => {
     const { cartItems } = useCart();
@@ -14,7 +15,7 @@ const AddToCart = () => {
     const [newQr, setNewQr] = useState<boolean>(false);
 
     async function handleCheckout() {
-        const response = await fetch("http://localhost:4000/api/v1/orders", {
+        const response = await fetch(`${environment.apiUrl}/orders`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -104,8 +105,8 @@ const AddToCart = () => {
                                 </Button>
                             </DialogTrigger>
                             <DialogHeader>
-                                <DialogTitle className="text-lg">Complete Your Payment</DialogTitle>
-                                {/* <CardDescription>Scan QR code to finish payment or wait for status update.</CardDescription> */}
+                                <DialogTitle className="text-lg"></DialogTitle>
+                                <DialogDescription></DialogDescription>
                             </DialogHeader>
                             <DialogContent>
                                 <div className="-mx-4 no-scrollbar overflow-y-auto px-4 py-5">
